@@ -32,10 +32,22 @@ jobs:
       - name: Build blog
         run: hugo
 
+      - name: Generate deploy token
+        id: app-token
+        if: github.event_name == 'push'
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.DEPLOY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DEPLOY_APP_PRIVATE_KEY }}
+          owner: rubysoho07
+          repositories: rubysoho07.github.io
+          permission-contents: write
+
       - name: Deploy blog
+        if: github.event_name == 'push'
         uses: peaceiris/actions-gh-pages@v4
         with:
-          personal_token: ${{ secrets.GH_PAT }}
+          personal_token: ${{ steps.app-token.outputs.token }}
           external_repository: rubysoho07/rubysoho07.github.io
           publish_branch: master
           publish_dir: ./public
